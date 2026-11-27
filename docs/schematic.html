@@ -1,0 +1,277 @@
+<title>Desk Cat Schematic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* layout: one wide schematic sheet, then pin map + build notes in two columns */
+:root {
+  --bg: #f3f5f8;
+  --sheet: #ffffff;
+  --fg: #1b2230;
+  --muted: #5d6879;
+  --line: #d5dbe4;
+  --box: #f7f9fc;
+  --n5v: #d6453d;
+  --nbat: #d9861c;
+  --n3v: #7b4fd6;
+  --ngnd: #6b7685;
+  --nsig: #2a6fdb;
+  --zone: #c3ccd8;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --sheet: #191d25; --fg: #e6e9ef; --muted: #98a2b3; --line: #2c3340; --box: #1f2430;
+    --n5v: #ff6b61; --nbat: #f2a53a; --n3v: #a985ff; --ngnd: #8d97a6; --nsig: #5b9bff; --zone: #3a4352;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --sheet: #191d25; --fg: #e6e9ef; --muted: #98a2b3; --line: #2c3340; --box: #1f2430;
+  --n5v: #ff6b61; --nbat: #f2a53a; --n3v: #a985ff; --ngnd: #8d97a6; --nsig: #5b9bff; --zone: #3a4352;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 24px; }
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
+.sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.sheet svg { display: block; min-width: 900px; width: 100%; height: auto; }
+.cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+.cols > section { min-width: 0; }
+h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 10px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td code, li code { font-family: var(--font-mono); font-size: 0.85em; }
+.chip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+ol li { max-width: 62ch; }
+strong { font-weight: 600; }
+
+/* schematic drawing */
+.w { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.v5 { stroke: var(--n5v); } .bat { stroke: var(--nbat); } .v3 { stroke: var(--n3v); }
+.gnd { stroke: var(--ngnd); } .sig { stroke: var(--nsig); }
+.d.v5 { fill: var(--n5v); } .d.bat { fill: var(--nbat); } .d.v3 { fill: var(--n3v); } .d.sig { fill: var(--nsig); }
+.box { fill: var(--box); stroke: var(--fg); stroke-width: 1.6; }
+.part { fill: var(--sheet); stroke: var(--fg); stroke-width: 1.8; }
+.sym { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; }
+.symfill { fill: var(--fg); stroke: var(--fg); stroke-width: 1.5; }
+.zone { fill: none; stroke: var(--zone); stroke-width: 1.5; stroke-dasharray: 6 6; }
+text { fill: var(--fg); font-family: var(--font-body); font-size: 13px; }
+.pin { font-family: var(--font-mono); font-size: 12px; }
+.pinm { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.ttl { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.note { font-size: 12px; fill: var(--muted); }
+.ref { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.zl { font-size: 12px; fill: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Desk Cat Schematic</h1>
+    <p class="sub">ESP32-S3 Super Mini with a 1.54" ST7789 screen, TTP223 touch pad and passive piezo. The dashed area is the 800 mAh battery add-on used by the loaf enclosure. The USB-only cube cat leaves it out.</p>
+    <div class="legend" aria-label="Wire colours">
+      <span><i style="background:var(--n5v)"></i>5 V rail</span>
+      <span><i style="background:var(--nbat)"></i>Battery</span>
+      <span><i style="background:var(--n3v)"></i>3.3 V</span>
+      <span><i style="background:var(--nsig)"></i>Signal</span>
+      <span><i style="background:var(--ngnd)"></i>Ground</span>
+    </div>
+  </header>
+
+  <div class="sheet">
+    <svg id="sch" viewBox="0 0 1140 760" role="img" aria-label="Circuit schematic of the desk cat"></svg>
+  </div>
+
+  <div class="cols">
+    <section>
+      <h2>Pin map</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Super Mini</th><th>Goes to</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>GPIO12</code></td><td>TFT SCL</td><td>SPI clock</td></tr>
+            <tr><td><code>GPIO11</code></td><td>TFT SDA</td><td>SPI data</td></tr>
+            <tr><td><code>GPIO10</code></td><td>TFT CS</td><td>Chip select (tie to GND if the module has no CS)</td></tr>
+            <tr><td><code>GPIO9</code></td><td>TFT DC</td><td>Data / command</td></tr>
+            <tr><td><code>GPIO8</code></td><td>TFT RES</td><td>Reset</td></tr>
+            <tr><td><code>GPIO7</code></td><td>TFT BLK</td><td>Backlight, PWM dimmed when asleep</td></tr>
+            <tr><td><code>GPIO4</code></td><td>TTP223 I/O</td><td>Head touch, also wakes from deep sleep</td></tr>
+            <tr><td><code>GPIO5</code></td><td>Piezo +</td><td>Meow, purr, chirp</td></tr>
+            <tr><td><code>GPIO1</code></td><td>R1 / R2 midpoint</td><td>Battery voltage (half of B+)</td></tr>
+            <tr><td><code>GPIO2</code></td><td>R3 / R4 midpoint</td><td>USB present (half of 5 V rail)</td></tr>
+            <tr><td><code>3V3</code></td><td>TFT VCC, TTP223 VCC</td><td>Logic supply</td></tr>
+            <tr><td><code>5V</code></td><td>TP4056 IN+, D1 cathode</td><td>USB in, battery in</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Build notes</h2>
+      <ol>
+        <li><strong>Diode direction:</strong> the SS14's striped end (cathode) goes to the 5V pin. When USB is plugged in, it stops the 5 V from flowing back into the battery.</li>
+        <li><strong>B− is not ground.</strong> On the protected TP4056 board, the battery's minus goes to <code>B−</code> only. Everything else uses <code>OUT−</code> / <code>IN−</code> as ground. Mixing them up bypasses the protection.</li>
+        <li><strong>Change the charge current.</strong> Replace the module's PROG resistor (marked <code>122</code>, 1.2 kΩ, 1 A) with 2.4 kΩ, which gives about 500 mA. That suits an 800 mAh cell.</li>
+        <li><strong>Switch off still charges.</strong> The switch only cuts battery power to the board. USB charging goes straight from the 5V pin to the TP4056 IN+.</li>
+        <li><strong>USB-only build:</strong> skip everything in the dashed area. Flash the <code>esp32s3_supermini</code> env instead of <code>esp32s3_supermini_battery</code>.</li>
+        <li><strong>Divider drain:</strong> R1/R2 draw about 21 µA from the cell all the time, which is negligible against 800 mAh. Use 220 kΩ pairs if you want it lower.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const S = document.getElementById('sch');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); S.appendChild(e); return e; };
+  const txt = (x, y, s, cls, anchor) => { const t = el('text', { x, y, class: cls || '', 'text-anchor': anchor || 'start' }); t.textContent = s; return t; };
+  const wire = (pts, net) => el('polyline', { points: pts.map(p => p.join(',')).join(' '), class: 'w ' + net });
+  const dot = (x, y, net) => el('circle', { cx: x, cy: y, r: 4.2, class: 'd ' + net });
+  const gnd = (x, y) => { wire([[x, y], [x, y + 12]], 'gnd'); el('path', { d: `M${x - 11} ${y + 12}h22M${x - 7} ${y + 17}h14M${x - 3} ${y + 22}h6`, class: 'w gnd' }); };
+  // vertical resistor from y0 to y1
+  const resV = (x, y0, y1, net, ref, val) => {
+    const lead = 10, n = 6, h = (y1 - y0 - 2 * lead) / n;
+    wire([[x, y0], [x, y0 + lead]], net); wire([[x, y1 - lead], [x, y1]], net);
+    let d = `M${x} ${y0 + lead}`;
+    for (let i = 0; i < n; i++) d += ` L${x + (i % 2 ? -7 : 7)} ${y0 + lead + h * (i + 0.5)}`;
+    d += ` L${x} ${y1 - lead}`;
+    el('path', { d, class: 'sym' });
+    txt(x + 14, (y0 + y1) / 2 - 2, ref, 'ref'); txt(x + 14, (y0 + y1) / 2 + 13, val, 'pinm');
+  };
+  // horizontal diode, anode at x0, cathode at x0+60
+  const diode = (x0, y, ref, val) => {
+    wire([[x0, y], [x0 + 20, y]], 'bat'); wire([[x0 + 40, y], [x0 + 60, y]], 'v5');
+    el('path', { d: `M${x0 + 20} ${y - 10} L${x0 + 40} ${y} L${x0 + 20} ${y + 10} Z`, class: 'symfill' });
+    el('path', { d: `M${x0 + 40} ${y - 11} V${y + 11}`, class: 'sym' });
+    txt(x0 + 30, y - 18, ref, 'ref', 'middle'); txt(x0 + 30, y + 28, val, 'pinm', 'middle');
+  };
+  // SPST switch from x0 to x0+60
+  const sw = (x0, y, ref, val) => {
+    wire([[x0, y], [x0 + 14, y]], 'bat'); wire([[x0 + 46, y], [x0 + 60, y]], 'bat');
+    el('circle', { cx: x0 + 17, cy: y, r: 3, class: 'sym' });
+    el('circle', { cx: x0 + 43, cy: y, r: 3, class: 'sym' });
+    el('path', { d: `M${x0 + 19} ${y - 2} L${x0 + 42} ${y - 16}`, class: 'sym' });
+    txt(x0 + 30, y - 24, ref, 'ref', 'middle'); txt(x0 + 30, y + 22, val, 'pinm', 'middle');
+  };
+  const pinL = (x, y, name, extra) => { txt(x + 10, y + 4, name, 'pin'); if (extra) txt(x + 10 + name.length * 7.4 + 8, y + 4, extra, 'pinm'); };
+  const pinR = (x, y, name, extra) => { const t = txt(x - 10, y + 4, name, 'pin', 'end'); if (extra) txt(x - 10 - name.length * 7.4 - 8, y + 4, extra, 'pinm', 'end'); };
+
+  // ---------------------------------------------------------------- battery zone
+  el('rect', { x: 24, y: 92, width: 496, height: 650, rx: 10, class: 'zone' });
+  txt(40, 116, 'Battery version only', 'zl');
+
+  // LiPo cell
+  wire([[80, 170], [80, 190]], 'bat');
+  el('path', { d: 'M58 190h44M68 200h24M58 210h44M68 220h24', class: 'sym' });
+  txt(108, 194, '+', 'pin');
+  wire([[80, 220], [80, 240], [200, 240]], 'bat');
+  txt(80, 272, 'LiPo 3.7 V', 'ttl', 'middle');
+  txt(80, 290, '800 mAh · 802540', 'note', 'middle');
+  wire([[80, 170], [200, 170]], 'bat');
+  dot(150, 170, 'bat');
+
+  // TP4056 module
+  el('rect', { x: 200, y: 140, width: 140, height: 160, rx: 6, class: 'box' });
+  txt(270, 132, 'TP4056 + DW01', 'ttl', 'middle');
+  pinL(200, 170, 'B+'); pinL(200, 240, 'B−');
+  pinR(340, 170, 'IN+'); pinR(340, 220, 'IN−');
+  txt(240, 290, 'OUT+', 'pin', 'middle'); txt(302, 290, 'OUT−', 'pin', 'middle');
+  txt(270, 262, 'PROG → 2.4 kΩ', 'pinm', 'middle');
+  wire([[340, 220], [370, 220]], 'gnd'); gnd(370, 220);
+  wire([[302, 300], [302, 322]], 'gnd'); gnd(302, 322);
+
+  // 5 V rail: TP4056 IN+ ... ESP 5V
+  wire([[340, 170], [540, 170]], 'v5');
+  dot(440, 170, 'v5'); dot(490, 170, 'v5');
+
+  // USB-present divider R3/R4 -> GPIO2
+  wire([[490, 170], [490, 320]], 'v5');
+  resV(490, 320, 390, 'v5', 'R3', '100k');
+  wire([[490, 390], [490, 440]], 'sig');
+  dot(490, 440, 'sig');
+  wire([[490, 440], [540, 440]], 'sig');
+  wire([[490, 440], [490, 450]], 'sig');
+  resV(490, 450, 520, 'gnd', 'R4', '100k');
+  gnd(490, 520);
+
+  // battery-voltage divider R1/R2 -> GPIO1
+  wire([[150, 170], [150, 470]], 'bat');
+  resV(150, 470, 540, 'bat', 'R1', '100k');
+  wire([[150, 540], [150, 570]], 'sig');
+  dot(150, 570, 'sig');
+  wire([[150, 570], [540, 570]], 'sig');
+  wire([[150, 570], [150, 580]], 'sig');
+  resV(150, 580, 650, 'gnd', 'R2', '100k');
+  gnd(150, 650);
+
+  // OUT+ -> switch -> diode -> 5 V rail
+  wire([[240, 300], [240, 700], [280, 700]], 'bat');
+  sw(280, 700, 'SW1', 'SS12D00');
+  wire([[340, 700], [360, 700]], 'bat');
+  diode(360, 700, 'D1', 'SS14');
+  wire([[420, 700], [440, 700], [440, 170]], 'v5');
+
+  // ---------------------------------------------------------------- ESP32-S3 Super Mini
+  el('rect', { x: 560, y: 110, width: 180, height: 530, rx: 8, class: 'part' });
+  txt(650, 360, 'ESP32-S3', 'ttl', 'middle');
+  txt(650, 380, 'Super Mini', 'ttl', 'middle');
+  el('rect', { x: 622, y: 640, width: 56, height: 18, rx: 4, class: 'box' });
+  txt(650, 678, 'USB-C', 'pinm', 'middle');
+  txt(650, 694, 'program · power · charge', 'note', 'middle');
+  // left pins
+  pinL(560, 170, '5V');
+  pinL(560, 220, 'GND'); wire([[560, 220], [530, 220]], 'gnd'); gnd(530, 220);
+  pinL(560, 440, 'GPIO2', 'USB');
+  pinL(560, 570, 'GPIO1', 'VBAT');
+  // right pins
+  const right = [[140, '3V3'], [200, 'GPIO12'], [230, 'GPIO11'], [260, 'GPIO10'], [290, 'GPIO9'], [320, 'GPIO8'], [350, 'GPIO7'], [465, 'GPIO4'], [560, 'GPIO5']];
+  right.forEach(([y, n]) => pinR(740, y, n));
+
+  // 3V3 bus
+  wire([[740, 140], [920, 140]], 'v3');
+  dot(860, 140, 'v3');
+  wire([[860, 140], [860, 440], [920, 440]], 'v3');
+
+  // ---------------------------------------------------------------- TFT
+  el('rect', { x: 920, y: 115, width: 180, height: 255, rx: 6, class: 'part' });
+  txt(1010, 104, '1.54" TFT · ST7789', 'ttl', 'middle');
+  txt(1092, 362, '240 × 240 SPI', 'note', 'end');
+  const tft = [[140, 'VCC'], [170, 'GND'], [200, 'SCL'], [230, 'SDA'], [260, 'CS'], [290, 'DC'], [320, 'RES'], [350, 'BLK']];
+  tft.forEach(([y, n]) => pinL(920, y, n));
+  wire([[920, 170], [892, 170]], 'gnd'); gnd(892, 170);
+  [200, 230, 260, 290, 320, 350].forEach(y => wire([[740, y], [920, y]], 'sig'));
+
+  // ---------------------------------------------------------------- TTP223
+  el('rect', { x: 920, y: 420, width: 180, height: 90, rx: 6, class: 'part' });
+  txt(1010, 410, 'TTP223 touch', 'ttl', 'middle');
+  pinL(920, 440, 'VCC'); pinL(920, 465, 'I/O'); pinL(920, 490, 'GND');
+  txt(1092, 502, 'under the roof', 'note', 'end');
+  wire([[740, 465], [920, 465]], 'sig');
+  wire([[920, 490], [892, 490]], 'gnd'); gnd(892, 490);
+
+  // ---------------------------------------------------------------- piezo
+  el('rect', { x: 920, y: 540, width: 180, height: 80, rx: 6, class: 'part' });
+  txt(1010, 530, 'Passive piezo 12 mm', 'ttl', 'middle');
+  pinL(920, 560, '+'); pinL(920, 600, '−');
+  el('path', { d: 'M1040 566 a18 18 0 0 1 36 0 Z', class: 'sym' });
+  el('path', { d: 'M1046 574 h24', class: 'sym' });
+  wire([[740, 560], [920, 560]], 'sig');
+  wire([[920, 600], [892, 600]], 'gnd'); gnd(892, 600);
+})();
+</script>
