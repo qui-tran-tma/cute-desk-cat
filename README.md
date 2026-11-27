@@ -207,7 +207,7 @@ cd firmware_rover
 pio run -t upload && pio device monitor
 ```
 
-- **Remote.** Join the Wi-Fi `KittenRover` (password `meowmeow`) and open `http://192.168.4.1`. Hold an arrow to drive. Let go and it stops; it also stops if the phone goes quiet for 0.4 s.
+- **Remote.** Join the Wi-Fi `KittenRover` (password `testpass`) and open `http://192.168.4.1`. Hold an arrow to drive. Let go and it stops; it also stops if the phone goes quiet for 0.4 s.
 - **Tuning** is at the top of `src/main.cpp`:
   - `INVERT_LEFT` / `INVERT_RIGHT`: flip one if a wheel turns the wrong way.
   - `TRIM`: makes it drive straight.

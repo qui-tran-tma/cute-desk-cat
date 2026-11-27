@@ -10,7 +10,7 @@
 //   now and then when idle     -> looks around and turns a little to "look" too
 //   asleep for 5 min / battery flat -> deep sleep; a pat wakes it
 //
-// Remote: join the Wi-Fi "KittenRover" (password "meowmeow") and open http://192.168.4.1
+// Remote: join the Wi-Fi "KittenRover" (password "testpass") and open http://192.168.4.1
 //
 // Every move is a turn on the spot or a short hop that ends where it started, so the
 // rover does not wander off the edge of the desk on its own. Remote driving can.
@@ -48,7 +48,7 @@ static const float VBAT_CUTOFF = 3.30f;  // deep sleep
 static const float VBAT_FULL = 4.15f;
 
 static const char* AP_SSID = "KittenRover";
-static const char* AP_PASS = "meowmeow";
+static const char* AP_PASS = "testpass";
 
 // ---------------------------------------------------------------- hardware
 #ifdef OLED_SSD1306
