@@ -11,14 +11,15 @@ Electronics
 
 World frame (assembly): X = axle axis (left/right), -Y = front (the face), +Z up, ground at z=0.
 
-Two main parts (rev 7). Only one wire runs between them: the LiPo's lead (unplug its JST to open).
+Two main parts (rev 8). Only one wire runs between them: the LiPo's lead to the TP4056 (unplug its JST to open).
   shell   top + front wall + both side walls in one print, top face on the bed, no supports.
           Open underneath and at the back (the side walls stop at y = Y_CUT, where the rear corners start).
           Everything that needs a wire hangs in it:
             under the top   TTP223 channel between the ears (pad behind 1.2 mm of PLA).
             front wall      OLED window, board channel with a stop at the top (the base holds it up).
             side walls      N20 gearboxes screwed on through their two M1.6 holes, shafts out through the walls.
-                            +X: power switch. -X: piezo cup over a grille (the cat talks from its cheek).
+                            +X: power switch, and the TP4056 charger just in front of it under the top, its USB-C
+                            out through the wall above the wheel. -X: piezo cup over a grille (the cat talks from its cheek).
             tray            a drawer: slides in from the back along a C rail on each side wall to a front stop;
                             the base's back wall closes it in. ESP32-C3 Super Mini (+X side; its USB-C is reached
                             by taking the base off, no hole outside) and the MX1508 (-X side).
@@ -26,19 +27,18 @@ Two main parts (rev 7). Only one wire runs between them: the LiPo's lead (unplug
           outside the back wall's top rabbet: the wall's top edge sits in that groove (lap joint).
   base    L piece: floor + back wall (with the rounded rear corners) in one print, floor on the bed, no supports.
           The floor sits inside the shell's walls; the back wall closes the back up to the top.
-          TP4056 charger standing against the back wall in two guides, USB-C pointing down through a rounded hole
-          in the floor (hidden; tip the cat over to charge); LiPo glued flat on the floor in front of it (snap lips
-          at its ends), front wheel pocket and its holder arms,
-          two rear skids, a U holder under each motor's gearbox and can end,
+          LiPo glued flat on the floor (snap lips at its ends), front wheel pocket and its holder arms,
+          a U holder under each motor's gearbox and can end,
           two posts that hold the OLED board up, a rabbet along the back wall's top edge for the lap joint.
           4x ST2.9 up through the floor into the shell.
+          The floor's underside is a plinth 1.5 mm off the desk, inset from the walls: it is the skid (stops the
+          cat rocking back when it brakes), printed with the base, and it is what sits on the print bed.
   ears + tail  separate prints, fixed from inside the shell.
   wheel   44 mm over the tyre, D-bore push fit on the N20 shaft. TPU tyre stretched into the rim.
   caster  10 mm wheel on a 1.75 mm filament axle, threaded through the pocket wall and the two holder arms.
           The rover stands on the two drive wheels and this wheel.
-  skids   two, drop through the rear floor from inside, flange in a counterbore; 1.5 mm off the desk: stop it rocking back.
 
-Assembly order (shell top-down on the bench): TTP223, ears, tail screw, motors, OLED, switch, piezo,
+Assembly order (shell top-down on the bench): TTP223, ears, tail screw, motors, OLED, switch, TP4056, piezo,
 tray (drawer, from the back); wire up; LiPo into the base, plug it in; base on, 4 screws; wheels.
 
 Child safety (rev 3, kept)
@@ -46,7 +46,8 @@ Child safety (rev 3, kept)
   ears     pushed up through the top from inside; a flange under the top stops them pulling out.
   tail     held by an M2 screw from inside the top into its peg.
   caster   axle threaded through closed holes in the arms and the pocket wall from inside (no snap slot).
-  skids    dropped through the floor from inside; their flanges sit in counterbores.
+  skid     part of the base (no separate part).
+  USB-C    the charger's socket sits in a hole just its size in the +X wall; nothing else is reachable through it.
   wheels   a solid web on the outer face: no finger through the spokes to the side wall.
   Every way to the LiPo and the boards is behind four ST2.9 screws. Outside bottom edge chamfered.
 
@@ -65,7 +66,8 @@ W = 66.0          # across the axle
 D = 44.0          # front to back
 R = 8.0           # plan corner radius
 T = 2.0           # wall
-Z0 = 3.0          # underside of the floor (the skids reach the desk)
+Z0 = 3.0          # bottom of the shell's walls and the base's back wall
+BASE_Z0 = 1.5     # underside of the base floor's plinth: the skid, 1.5 mm off the desk (on the print bed)
 FLOOR = Z0 + T    # top of the floor
 ZTOP = 61.0       # underside of the top
 LID_T = 2.0
@@ -102,8 +104,8 @@ SPOKES = 6
 
 # ------------------------------------------------------------------ battery 602035 (MEASURE YOURS), flat on the base floor
 BAT_T, BAT_W, BAT_L = 6.0, 22.0, 39.0   # LiPo as measured (39 x 22, with its protection PCB): thickness (Z), across Y, across X
-BAT_Y = 3.8                             # flat on the base floor under the motors, in front of the standing TP4056
-BAT_Z0 = FLOOR                          # glued to the floor; the TP4056's lead (JST plug) is the only wire to the shell
+BAT_Y = 3.8                             # flat on the base floor under the motors
+BAT_Z0 = FLOOR                          # glued to the floor; its lead (JST plug) to the TP4056 is the only wire to the shell
 BAT_CLIP = 0.6                          # snap lip over each end of the cell
 
 # ------------------------------------------------------------------ 1.3" SH1106 OLED module (MEASURE YOURS)
@@ -115,7 +117,7 @@ WIN_Z = 34.0
 OLED_POST_X = (12.5, 15.5)         # base posts under the board, each side
 
 # ------------------------------------------------------------------ tray (ESP32-C3 Super Mini + MX1508)
-TRAY_Z = 33.5                      # underside of the tray (clears the standing TP4056)
+TRAY_Z = 33.5                      # underside of the tray
 TRAY_T = 1.6
 TRAY_Y0 = -14.0                    # front edge, behind the OLED; leaves a wire gap
 MCU_W, MCU_L, MCU_T = 18.0, 22.5, 1.2   # ESP32-C3 Super Mini: across X, along Y, PCB thickness
@@ -133,8 +135,8 @@ BASE_BOSS_HALF, BASE_BOSS_H = 3.0, 8.0     # square bosses webbed into the walls
 BASE_SCREW_DEPTH = 7.0
 
 # ------------------------------------------------------------------ top: touch, ears, tail
-TTP_Y = -12.5                      # TTP223 under the top between the ears; PCB long side across X
-TTP_RECESS = (11.0, 8.0, 0.8)      # thinner top over the pad: along X, along Y, depth (1.2 mm of PLA left)
+TTP_Y = -10.5                      # TTP223 under the top between the ears; PCB long side front to back (Y)
+TTP_RECESS = (8.0, 11.0, 0.8)      # thinner top over the pad: along X, along Y, depth (1.2 mm of PLA left)
 EAR_X, EAR_Y = W / 2 - 13.0, -14.0    # 20: flange clears the touch channel inside and the wall outside
 EAR_HALF, EAR_H, EAR_THK = 8.0, 12.0, 3.0
 EAR_FLANGE = (2.0, 1.5)            # flange under the top: overhang each side along X, thickness
@@ -153,32 +155,29 @@ SW_LEVER = (4.6, 2.2)              # along Z, along Y
 PIEZO_Y, PIEZO_Z = 3.0, 48.5       # face against the -X wall, above the tray rail
 PIEZO_CUP_WALL, PIEZO_CUP_H = 1.0, 3.0
 
-# ------------------------------------------------------------------ back wall
-USB_W, USB_H = 12.0, 7.0
+# ------------------------------------------------------------------ outside
 EDGE_CHAMFER = 0.8                 # outside bottom edge
 WHEEL_WEB = 1.2                    # solid web on the wheel's outer face
 
-# ------------------------------------------------------------------ skids
-SKID_X, SKID_Y = 13.8, 12.0        # two rear anti-tip skids, under the battery's back corners
-SKID_R = 2.5
-SKID_HOLE_R = SKID_R + 0.1         # the skid drops through from inside
-SKID_FLANGE_R, SKID_CB_R, SKID_CB_D = 3.6, 3.9, 1.0   # flange, counterbore in the floor top, its depth
-
-# ------------------------------------------------------------------ TP4056 USB-C charger (MEASURE YOURS), standing on the base
-# Stands against the back wall (PCB flat to it, parts facing forward), USB-C at the bottom edge pointing down
-# through a rounded hole in the floor: hidden underneath, tip the cat over to charge.
-TP_L, TP_W, TP_T = 12.5, 8.8, 1.6  # mini USB-C module: tall (Z), across X, PCB (MEASURE YOURS)
+# ------------------------------------------------------------------ TP4056 USB-C charger (MEASURE YOURS), in the shell
+# Lies flat under the top against the +X wall, just in front of the switch, socket facing up, USB-C pointing out
+# through the side wall above the wheel. It slides along a channel under the top (like the TTP223) from inside
+# until its socket is in the wall hole and the PCB's end meets the wall.
+TP_L, TP_W, TP_T = 12.5, 8.8, 1.6  # mini USB-C module: along X, across Y, PCB (MEASURE YOURS)
 TP_USB_W, TP_USB_H, TP_USB_L = 8.94, 3.3, 7.3   # USB-C socket: width, height off the PCB, depth
-TP_OVERHANG = 1.2                  # socket past the PCB's bottom edge (MEASURE YOURS)
-TP_MOUTH_Z = Z0 + 0.3              # socket mouth, just inside the floor's underside
-TP_PCB_Y1 = IN_Y - 0.05            # PCB back face, against the back wall
-TP_PARTS = 2.0                     # other parts on the PCB's front face (chip, LEDs)
-TP_HOLE = (9.6, 3.9)               # rounded (stadium) hole in the floor round the socket
+TP_OVERHANG = 1.2                  # socket past the PCB's end (MEASURE YOURS)
+TP_Y = -3.2                        # centre, between the ears' flanges and the switch frame
+TP_TOP_GAP = 1.0                   # socket top to the underside of the top
+TP_PCB_Z0 = ZTOP - TP_TOP_GAP - TP_USB_H - TP_T   # underside of the PCB
+TP_USB_Z = TP_PCB_Z0 + TP_T + TP_USB_H / 2        # socket centre
+TP_PCB_X1 = IN_X - 0.05            # PCB end against the wall's inner face; the socket reaches into the wall
+TP_HOLE = (TP_USB_W + 0.6, TP_USB_H + 0.6)        # rounded (stadium) hole through the wall round the socket
+TP_PARTS = 1.2                     # parts on the PCB's underside (MEASURE YOURS); the channel's lips clear them
 
 # ------------------------------------------------------------------ front wheel (fixed, holder printed with the base)
-# 10 mm wheel on a 1.75 mm filament axle. Two arms hang from the pocket roof down to the floor underside
-# (so they start on the print bed).
-CASTER_Y = -14.5                   # wheel centre (forward: room for the TP4056 behind the pocket)
+# 10 mm wheel on a 1.75 mm filament axle. Two arms hang from the pocket roof down to the
+# plinth's underside (so they start on the print bed).
+CASTER_Y = -14.5                   # wheel centre
 CW_R, CW_W = 5.0, 3.6              # wheel radius, width
 CW_BORE_R = 1.0                    # free on 1.75 mm filament
 CAXLE_Z = CW_R                     # wheel touches the desk
@@ -288,12 +287,23 @@ def shell_body():
     # TTP223 channel under the top: two rails along Y with lips, stop at the front; PCB slides in from the back
     gap = TTP_T + 0.3
     zl = ZTOP - gap
-    xr = TTP_L / 2 + FIT
-    ty0, ty1 = TTP_Y - TTP_W / 2 - FIT, TTP_Y + TTP_W / 2 + FIT
+    xr = TTP_W / 2 + FIT
+    ty0, ty1 = TTP_Y - TTP_L / 2 - FIT, TTP_Y + TTP_L / 2 + FIT
     for s in (-1, 1):
         feats.append(box(s * xr, s * (xr + 1.2), -IN_Y - 0.5, ty1, zl - 1.2, ZTOP + 0.5))
         feats.append(box(s * (xr - 1.3), s * xr, ty0, ty1, zl - 1.2, zl))
     feats.append(box(-xr - 1.2, xr + 1.2, -IN_Y - 0.5, ty0, zl - 1.2, ZTOP + 0.5))   # front stop, into the wall
+    # TP4056 channel under the top against the +X wall: two rails along X with lips under the PCB's edges, open
+    # at the inner end; the board slides in towards the wall until its socket sits in the wall hole
+    tyr = TP_W / 2 + FIT
+    assert TP_USB_W / 2 < tyr, "USB-C socket wider than the TP4056 channel"
+    tx0 = TP_PCB_X1 - TP_L - 1.0
+    for s in (-1, 1):
+        feats.append(box(tx0, IN_X + 0.5, TP_Y + s * tyr, TP_Y + s * (tyr + 1.2), TP_PCB_Z0 - 1.2, ZTOP + 0.5))
+        feats.append(box(tx0, IN_X + 0.5, TP_Y + s * (tyr - 1.3), TP_Y + s * tyr, TP_PCB_Z0 - 1.2, TP_PCB_Z0 - 0.05))
+    assert TP_Y + tyr + 1.2 < SW_Y - (SW_H + 2 * FIT) / 2 - 1.0 - 0.5, "TP4056 channel runs into the switch frame"
+    assert TP_Y - tyr - 1.2 > EAR_Y + EAR_THK / 2 + 0.5, "TP4056 channel runs into the ear flange"
+    assert TP_USB_Z - TP_HOLE[1] / 2 - 3.5 > AXLE_Z + RIM_R + TYRE_T, "USB-C plug would hit the wheel"
     # lap joint with the base's back wall: a ring of tabs inside it and a thin lip outside its top rabbet,
     # all the way round the back, so the wall's top edge is trapped in a groove (no bowing in or out)
     ring = prism(outline(T + 0.2), ZTOP - TAB_H, ZTOP + 0.5) - prism(outline(T + 1.4), ZTOP - 3, ZTOP + 1)
@@ -323,6 +333,9 @@ def shell_body():
     body -= bd.Pos(0, TAIL_Y, ZTOP + 1) * bd.Box(TAIL_SLOT[0], TAIL_SLOT[1], 4)
     body -= box(IN_X - 1, W / 2 + 1, SW_Y - SW_LEVER[1] / 2, SW_Y + SW_LEVER[1] / 2,
                 SW_Z - SW_LEVER[0] / 2, SW_Z + SW_LEVER[0] / 2)
+    # TP4056's USB-C through the +X wall
+    body -= bd.Pos(IN_X - 1, TP_Y, TP_USB_Z) * bd.Rot(0, 90, 0) * bd.Rot(0, 0, 90) * bd.extrude(
+        bd.SlotCenterToCenter(TP_HOLE[0] - TP_HOLE[1], TP_HOLE[1]), amount=T + 2)
     for hy, hz in [(0, 0)] + [(3.3 * math.cos(math.radians(a)), 3.3 * math.sin(math.radians(a))) for a in range(0, 360, 60)]:
         body -= bd.Pos(-W / 2 + T / 2, PIEZO_Y + hy, PIEZO_Z + hz) * bd.Rot(0, 90, 0) * bd.Cylinder(0.75, T + 2)
     # OLED window + 45 deg bevel on the outside
@@ -350,10 +363,14 @@ def shell_body():
 # ================================================================== base (floor + back wall, one L piece)
 def base_body():
     assert CW_R + 0.6 <= POCKET_R, "front wheel rubs the pocket"
-    assert CAXLE_Z - CF_AXLE_R - Z0 >= 1.0, "no room under the axle"
+    assert CAXLE_Z - CF_AXLE_R - BASE_Z0 >= 1.0, "no room under the axle"
     env = envelope()
-    body = prism(outline(T + FIT), Z0, FLOOR)
+    # floor + plinth down to BASE_Z0 (the skid, and the print bed face), inset like the floor
+    body = prism(outline(T + FIT), BASE_Z0, FLOOR)
     body += (env - prism(outline(T), FLOOR, ZTOP + 1)) & box(-W, W, Y_CUT, D, Z0 - 1, ZTOP + 1)
+    # under the back wall: a 45 deg skirt from the wall's outside down to the plinth (no overhang on the bed)
+    skirt = bd.loft([bd.Plane.XY.offset(BASE_Z0) * outline(T + FIT), bd.Plane.XY.offset(Z0) * outline(EDGE_CHAMFER)])
+    body += skirt & box(-W, W, Y_CUT, D, 0, Z0)
 
     feats = []
     # motor holders: a U cradle under each gearbox and each can. The post in the middle pushes the motor up
@@ -367,9 +384,6 @@ def base_body():
     # LiPo bay on the floor: an end wall at each side with a snap lip over the cell, low stops front and back
     assert BAT_Y - BAT_W / 2 - (CASTER_Y + POCKET_R + POCKET_WALL) >= 0.2, "battery hits the front wheel pocket"
     assert BAT_Z0 + BAT_T + 1.5 < AXLE_Z - N20_H / 2, "battery hits the motors"
-    tp_front = TP_PCB_Y1 - TP_T - TP_USB_H
-    assert tp_front - (BAT_Y + BAT_W / 2) >= 0.2, "battery hits the TP4056's socket"
-    assert TP_MOUTH_Z + TP_OVERHANG + TP_L < TRAY_Z - 0.5, "TP4056 hits the tray"
     bx = BAT_L / 2 + FIT
     by0, by1 = BAT_Y - BAT_W / 2 - FIT, BAT_Y + BAT_W / 2 + FIT
     zc = BAT_Z0 + BAT_T + 0.15
@@ -378,53 +392,36 @@ def base_body():
         feats.append(_xz_prism([(s * bx, zc), (s * (bx - BAT_CLIP), zc), (s * (bx - BAT_CLIP), zc + 0.4),
                                        (s * bx, zc + 1.2)], by0 + 3, by1 - 3))   # lead-in on top
         feats.append(box(s * 9.0, s * 16.0, by0 - 1.2, by0, FLOOR - 0.5, BAT_Z0 + 3.0))
-        feats.append(box(s * 5.5, s * 9.4, by1, by1 + 1.2, FLOOR - 0.5, BAT_Z0 + 3.0))   # between the socket and the skid counterbore
-    # TP4056 guides: a channel each side of the PCB against the back wall, a lip in front of each edge
-    tw = TP_W / 2 + FIT
-    pcb_y0 = TP_PCB_Y1 - TP_T
-    # the socket is as wide as the board, so no front lips (the socket would hit them on the way in): two side
-    # walls locate the edges, the socket sits in the floor hole, hot glue holds the PCB to the back wall
-    g_top = TP_MOUTH_Z + TP_OVERHANG + TP_L + 1.0
-    for s in (-1, 1):
-        feats.append(box(s * tw, s * (tw + 1.2), pcb_y0 - FIT, IN_Y + 0.5, FLOOR - 0.5, g_top))
+        feats.append(box(s * 5.5, s * 9.4, by1, by1 + 1.2, FLOOR - 0.5, BAT_Z0 + 3.0))
     # posts under the OLED board
     bz = disp_board_z()
     for s in (-1, 1):
         feats.append(box(s * OLED_POST_X[0], s * OLED_POST_X[1], -IN_Y + 0.3, -IN_Y + DISP_STACK - 0.3,
                          FLOOR - 0.5, bz - DISP_BOARD_H / 2 - 0.1))
     # front wheel pocket: a ring wall up from the floor and a roof
-    ring = bd.Pos(0, CASTER_Y, (Z0 + ROOF_Z0 + ROOF_T) / 2) * (
-        bd.Cylinder(POCKET_R + POCKET_WALL, ROOF_Z0 + ROOF_T - Z0) - bd.Cylinder(POCKET_R, ROOF_Z0 + ROOF_T - Z0 + 1))
+    ring = bd.Pos(0, CASTER_Y, (BASE_Z0 + ROOF_Z0 + ROOF_T) / 2) * (
+        bd.Cylinder(POCKET_R + POCKET_WALL, ROOF_Z0 + ROOF_T - BASE_Z0) -
+        bd.Cylinder(POCKET_R, ROOF_Z0 + ROOF_T - BASE_Z0 + 1))
     ring += bd.Pos(0, CASTER_Y, ROOF_Z0 + ROOF_T / 2) * bd.Cylinder(POCKET_R + 0.1, ROOF_T)
-    feats.append(ring & prism(outline(T + FIT), Z0, ZTOP))   # flat where it meets the shell's front wall
+    feats.append(ring & prism(outline(T + FIT), BASE_Z0, ZTOP))   # flat where it meets the shell's front wall
     for f in feats:
         body += f
 
     # rabbet on the outside of the back wall's top edge: the shell's lip covers it, flush outside
     body -= (prism(outline(), ZTOP - TAB_H - LAP_GAP, ZTOP + 1) - prism(outline(LAP_T + LAP_GAP), ZTOP - 4, ZTOP + 2)) & \
         box(-W, W, Y_CUT - 0.01, D, 0, 100)
-    # TP4056: groove in the floor top for the PCB's bottom edge, rounded hole down through the floor for the socket
-    pcb_z0 = TP_MOUTH_Z + TP_OVERHANG
-    body -= box(-tw, tw, pcb_y0 - FIT, IN_Y + 0.01, pcb_z0 - 0.3, FLOOR + 0.1)
-    hw, hh = TP_HOLE
-    body -= bd.Pos(0, pcb_y0 - TP_USB_H / 2, Z0 - 1) * bd.extrude(
-        bd.SlotCenterToCenter(hw - hh, hh), amount=T + 2)
-    assert pcb_z0 - 0.3 - Z0 >= 0.8, "floor under the PCB groove too thin"
-    # base screws: clearance up through the floor, countersunk underneath
+    # base screws: clearance up through the floor + plinth, countersunk underneath (ST2.9 x 9.5: 6 mm in the boss)
     for x, y in BASE_SCREWS:
-        body -= bd.Pos(x, y, Z0 - 1) * bd.Cylinder(SCREW_CLEAR_R, T + 2, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-        body -= bd.Pos(x, y, Z0 - 0.01) * bd.Cone(
+        body -= bd.Pos(x, y, BASE_Z0 - 1) * bd.Cylinder(
+            SCREW_CLEAR_R, FLOOR - BASE_Z0 + 2, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        body -= bd.Pos(x, y, BASE_Z0 - 0.01) * bd.Cone(
             2.9, SCREW_CLEAR_R, 1.25, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    # skid holes + counterbores, wheel pocket
-    for sx in (-SKID_X, SKID_X):
-        body -= bd.Pos(sx, SKID_Y, Z0 + T / 2) * bd.Cylinder(SKID_HOLE_R, T + 2)
-        body -= bd.Pos(sx, SKID_Y, FLOOR - SKID_CB_D) * bd.Cylinder(
-            SKID_CB_R, SKID_CB_D + 1, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    body -= bd.Pos(0, CASTER_Y, (Z0 - 1 + ROOF_Z0) / 2) * bd.Cylinder(POCKET_R, ROOF_Z0 - Z0 + 1)
+    # wheel pocket
+    body -= bd.Pos(0, CASTER_Y, (BASE_Z0 - 1 + ROOF_Z0) / 2) * bd.Cylinder(POCKET_R, ROOF_Z0 - BASE_Z0 + 1)
     # wheel holder: two arms from the roof down to the floor underside, closed axle holes
     x_in = CW_W / 2 + CF_GAP
     for s in (-1, 1):
-        arm = box(s * x_in, s * (x_in + CF_ARM_T), CASTER_Y - CF_ARM_Y, CASTER_Y + CF_ARM_Y, Z0, ROOF_Z0 + 0.1)
+        arm = box(s * x_in, s * (x_in + CF_ARM_T), CASTER_Y - CF_ARM_Y, CASTER_Y + CF_ARM_Y, BASE_Z0, ROOF_Z0 + 0.1)
         arm -= bd.Pos(s * (x_in + CF_ARM_T / 2), CASTER_Y, CAXLE_Z) * bd.Rot(0, 90, 0) * bd.Cylinder(CF_AXLE_R, CF_ARM_T + 2)
         body += arm
     # axle feed: through the pocket wall on both sides, and a groove in the floor top on +X to guide it in
@@ -556,23 +553,6 @@ def place_wheel(shape, s: int, z_shift: float = 0.0):
     return bd.Pos(s * outer - s * z_shift, 0, AXLE_Z) * rot * shape
 
 
-# ================================================================== skid (local: contact face on z=0)
-def skid_local(height: float):
-    """Flat 3 mm contact pad, 45 deg flank, body up through the floor, flange in the floor-top counterbore."""
-    cone_h = min(height, SKID_R - 1.5)
-    s = bd.Cone(1.5 if height > cone_h else SKID_R - height, SKID_R, cone_h,
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    if height > cone_h:
-        s += bd.Pos(0, 0, cone_h) * bd.Cylinder(SKID_R, height - cone_h, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    s += bd.Pos(0, 0, height) * bd.Cylinder(SKID_R, T - SKID_CB_D, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    s += bd.Pos(0, 0, height + T - SKID_CB_D) * bd.Cylinder(
-        SKID_FLANGE_R, SKID_CB_D - 0.1, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    return s
-
-
-SKID_REAR_H = Z0 - 1.5     # 1.5 mm up: the rover rests on the wheels and the front caster
-
-
 # ================================================================== front wheel (world frame)
 def caster_wheel():
     w = bd.Pos(0, CASTER_Y, CAXLE_Z) * bd.Rot(0, 90, 0) * (
@@ -614,14 +594,14 @@ def electronics():
     for cy in (my1 - 6, my1 - 15):
         mx += bd.Pos(MX_X - 5, cy, z1 + 1.65 + 4) * bd.Cylinder(3.15, 8)
     add(mx, "mx1508", "#c53030")
-    add(box(-TTP_L / 2, TTP_L / 2, TTP_Y - TTP_W / 2, TTP_Y + TTP_W / 2, ZTOP - TTP_T - 0.05, ZTOP - 0.05), "ttp223", "#c53030")
+    add(box(-TTP_W / 2, TTP_W / 2, TTP_Y - TTP_L / 2, TTP_Y + TTP_L / 2, ZTOP - TTP_T - 0.05, ZTOP - 0.05), "ttp223", "#c53030")
     add(bd.Pos(-IN_X + PIEZO_H / 2 + 0.05, PIEZO_Y, PIEZO_Z) * bd.Rot(0, 90, 0) * bd.Cylinder(PIEZO_D / 2, PIEZO_H), "piezo", "#222222")
-    pz0 = TP_MOUTH_Z + TP_OVERHANG
-    py0 = TP_PCB_Y1 - TP_T
-    tp = box(-TP_W / 2, TP_W / 2, py0, TP_PCB_Y1, pz0, pz0 + TP_L)
-    tp += bd.Pos(0, py0 - TP_USB_H / 2, TP_MOUTH_Z) * bd.extrude(
+    px0 = TP_PCB_X1 - TP_L
+    tp = box(px0, TP_PCB_X1, TP_Y - TP_W / 2, TP_Y + TP_W / 2, TP_PCB_Z0, TP_PCB_Z0 + TP_T)
+    sx1 = TP_PCB_X1 + TP_OVERHANG
+    tp += bd.Pos(sx1 - TP_USB_L, TP_Y, TP_USB_Z) * bd.Rot(0, 90, 0) * bd.Rot(0, 0, 90) * bd.extrude(
         bd.SlotCenterToCenter(TP_USB_W - TP_USB_H, TP_USB_H), amount=TP_USB_L)   # USB-C socket, rounded ends
-    tp += box(-3.0, 3.0, py0 - TP_PARTS, py0, TP_MOUTH_Z + TP_USB_L + 0.2, pz0 + TP_L - 0.5)   # charger chip
+    tp += box(px0 + 0.5, px0 + 6.5, TP_Y - 3.0, TP_Y + 3.0, TP_PCB_Z0 - TP_PARTS, TP_PCB_Z0)   # charger chip underneath
     add(tp, "tp4056_usbc", "#1f4fa0")
     add(box(IN_X - SW_D, IN_X - 0.05, SW_Y - SW_H / 2, SW_Y + SW_H / 2, SW_Z - SW_L / 2, SW_Z + SW_L / 2), "switch", "#444444")
     return parts
@@ -637,8 +617,8 @@ def rover_shell():
 
 @model
 def rover_base():
-    """Floor on the bed, back wall standing up. No supports."""
-    return solid(bd.Pos(0, 0, -Z0) * base_body(), "rover_base", CREAM)
+    """Floor plinth (the skid) on the bed, back wall standing up. No supports."""
+    return solid(bd.Pos(0, 0, -BASE_Z0) * base_body(), "rover_base", CREAM)
 
 
 @model
@@ -694,13 +674,6 @@ def rover_caster_wheel():
 
 
 @model
-def rover_skid_rear():
-    """Flange on the bed. Print two."""
-    sk = bd.Rot(180, 0, 0) * skid_local(SKID_REAR_H)
-    return solid(bd.Pos(0, 0, -sk.bounding_box().min.Z) * sk, "rover_skid_rear", GREY)
-
-
-@model
 def rover():
     """Assembled, upright, front (face) towards -Y."""
     parts = [shell_body(), base_body(), tray_body(), solid(tail_body(), "tail", ORANGE)]
@@ -709,9 +682,6 @@ def rover():
         parts.append(solid(place_wheel(wheel_local(), s), f"wheel.{i + 1}", GREY))
         parts.append(solid(place_wheel(bd.Pos(0, 0, FLANGE_W + 0.1) * tyre_local(), s), f"tyre.{i + 1}", TYRE, tpu()))
     parts.append(solid(caster_wheel(), "caster_wheel", TYRE))
-    for i, sx in enumerate((-SKID_X, SKID_X)):
-        r = bd.Pos(sx, SKID_Y, Z0 - SKID_REAR_H) * skid_local(SKID_REAR_H)
-        parts.append(solid(r, f"skid_rear.{i + 1}", GREY))
     parts += electronics()
     asm = bd.Compound(children=parts)
     asm.label = "rover"
@@ -728,5 +698,4 @@ if __name__ == "__main__":
     rover_wheel()
     rover_tyre()
     rover_caster_wheel()
-    rover_skid_rear()
     rover()
