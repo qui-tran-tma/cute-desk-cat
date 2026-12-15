@@ -201,12 +201,37 @@ The rover moves on its own only by turning on the spot or by short hops that end
 
 ## Firmware
 
+The same rover can be flashed as a cat, a dog or a Wall-E style robot. Pick the character with the PlatformIO env:
+
 ```bash
 cd firmware_rover
-pio run -t upload && pio device monitor
+pio run -e cat   -t upload && pio device monitor   # Kitten Rover (default: plain `pio run`)
+pio run -e dog   -t upload && pio device monitor   # Puppy Rover
+pio run -e walle -t upload && pio device monitor   # Wall-E Rover
 ```
 
-Pins are in `include/pins.h` (shared with the `motiontest` bench test), tuning in `include/config.h`.
+Pins are in `include/pins.h` (shared with the `motiontest` bench test), tuning in `include/config.h`. Saved settings (home Wi-Fi, time zone) stay when you flash a different character.
+
+Code layout:
+
+| Path | What |
+|---|---|
+| `src/main.cpp` | Gestures, mood timing, sleep and clock, setup mode on/off. Shared |
+| `src/hw/` | Motors and the shared desk-safe moves, piezo, battery, OLED (clock, setup text, battery icon). Shared |
+| `src/net/` | Home Wi-Fi + NTP (`timesync`), setup access point and web page (`portal`). Shared |
+| `src/persona/persona.h` | The interface a character fills in: one sound + move + duration per mood, idle fidgets, `drawFace()` |
+| `src/persona/cat.cpp`, `dog.cpp`, `walle.cpp` | The characters. Each env links exactly one |
+
+To add a character, copy one of the persona files, change its sounds, moves and faces, and add an env in `platformio.ini` that links it.
+
+| | Cat | Dog | Wall-E |
+|---|---|---|---|
+| Face | slit-pupil eyes, `w` mouth | round eyes, floppy ears, nose, tongue | binocular eye housings on a neck, no mouth |
+| Voice | meow, trill, hiss, purr | woof, yip, growl, pant | beeps, boops, buzz, hum |
+| Setup Wi-Fi | `KittenRover` | `PuppyRover` | `WallERover` |
+| Extra moves | — | quick wag; zoomies spin there and back | curious creep forward and back |
+
+The table below is the cat; the dog and Wall-E use the same gestures and moods with their own faces and sounds.
 
 **Pat the head.** Taps closer than 0.45 s count as one gesture.
 
@@ -220,19 +245,29 @@ Pins are in `include/pins.h` (shared with the `motiontest` bench test), tuning i
 | hold 10 s | Wi-Fi setup on / off | a bar fills from 4 s | rising / falling notes | — |
 | tap while it naps | Startled | wide eyes | chirp | hop back |
 
-**Sleep and clock.** No touch for 30 s: sleeping face for 15 s, then the screen shows the time and date (dimmed, nudged a pixel each minute against burn-in) and the ESP goes into deep sleep. It wakes every minute to redraw the clock and sleeps again. A pat wakes the cat.
+**Sleep and clock.** No touch for 30 s: sleeping face for 15 s, then the screen shows the time and date (dimmed, a third as bright again from 9 pm to 7 am, nudged a pixel each minute against burn-in; from 8:30 to 9:00 it says "Hello Qui!" next to a steaming coffee instead, set `OWNER_NAME` and the times in `config.h`) and the ESP goes into deep sleep. It wakes every minute to redraw the clock and sleeps again. A pat wakes the cat.
 
 On USB power it never deep-sleeps: after the nap it shows the same clock but stays awake, so the serial port stays up for flashing and `pio device monitor`. "USB power" means a computer on the Super Mini's USB-C, or the TP4056 charger if `CHRG`/`STDBY` are wired. A plain wall adapter on the Super Mini isn't detected. Unplug it and the next nap goes back to deep sleep.
 
-**Internet time.** Hold the head 10 s. Join the Wi-Fi `KittenRover` (password `testpass`, `AP_PASS` in `config.h`); the setup page opens by itself, or go to `http://192.168.4.1`. Pick your home Wi-Fi, time zone and 12/24 h, then Save. The rover syncs the time over NTP straight away and then once a day during a minute wake (a failed sync retries an hour later). Opening the page also sets the clock from the phone if it has never synced. The page also has the remote: hold an arrow to drive; it stops when you let go or the phone goes quiet for 0.4 s. Setup closes with **Done** or another 10 s hold. After 2 minutes with no phone joined it turns Wi-Fi off and the cat goes straight to its nap, then the clock. The Wi-Fi password is stored unencrypted in the ESP's flash.
+**Internet time.** Hold the head 10 s. Join the Wi-Fi `KittenRover` (or `PuppyRover` / `WallERover`; password `testpass`, `AP_PASS` in `config.h`); the setup page opens by itself, or go to `http://192.168.4.1`. Pick your home Wi-Fi, time zone and 12/24 h, then Save. The rover syncs the time over NTP straight away and then once a day during a minute wake (a failed sync retries an hour later). Opening the page also sets the clock from the phone if it has never synced. The page also has the remote: hold an arrow to drive; it stops when you let go or the phone goes quiet for 0.4 s. Setup closes with **Done** or another 10 s hold. After 2 minutes with no phone joined it turns Wi-Fi off and the cat goes straight to its nap, then the clock. The Wi-Fi password is stored unencrypted in the ESP's flash.
 
 **Battery.** With `PIN_VBAT` wired, a battery icon sits top right on the face and on the clock (with %). With `CHRG`/`STDBY` wired, a bolt shows while plugged in: the icon fills over and over while charging and stays full when done. Under 3.5 V the icon blinks and the moves get gentler. At 3.3 V (not plugged in) it shows "charge me", turns the screen off and sleeps, checking every 10 minutes.
+
+**Still version (no motors).** Leave out the MX1508, both N20s and the wheels; keep the OLED, TTP223, piezo, TP4056 and cell. Flash `pio run -e cat_still` (or `dog_still`, `walle_still`). Same faces, sounds, gestures, clock and Wi-Fi setup; moods play without moving, and the setup page shows the mood buttons without the remote. Battery sensing is on by default in these builds, so wire all three. Full schematic: [`docs/rover_still_schematic.html`](docs/rover_still_schematic.html).
+
+| Signal | GPIO | Wiring |
+|---|---|---|
+| Battery level | 3 | BAT+ (after the switch) → 100k → GPIO3 → 100k → GND. 100 nF from GPIO3 to GND steadies the reading. Draws about 20 µA |
+| Charging | 0 | TP4056 `CHRG` pad (red LED cathode) straight to GPIO0. Internal pull-up; low = charging |
+| Charged | 20 | TP4056 `STDBY` pad (green/blue LED cathode) straight to GPIO20. Low = full |
+
+Without motors, GPIO5–8 are free. The cell feeds only the Super Mini's 5V pin through the switch.
 
 **Tuning** (`include/config.h`):
 - `INVERT_LEFT` / `INVERT_RIGHT`: flip one if a wheel turns the wrong way.
 - `TRIM`: makes it drive straight.
 - `MIN_PWM`: the lowest PWM at which your N20s still turn.
-- `SPIN_MS`: makes the zoomies spin one full turn.
+- `SPIN_MS`: makes the zoomies spin one full turn (it then turns the same amount back).
 - `SLEEPY_AFTER_MS`, `SLEEPY_MS`, `TAP_GAP_MS`, `HOLD_MS`, `SETUP_HOLD_MS`: the timings above.
 
 ## Enclosure (FDM, PLA, 0.2 mm layers, 0.4 mm nozzle)

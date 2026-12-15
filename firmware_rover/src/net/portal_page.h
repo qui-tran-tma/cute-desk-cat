@@ -4,7 +4,7 @@
 
 static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Kitten Rover</title><style>
+<title>Rover</title><style>
 body{font-family:system-ui,sans-serif;background:#1f1f22;color:#f4efe6;margin:0;padding:16px;max-width:420px;margin:auto}
 h1{font-size:20px;margin:4px 0 12px;text-align:center}
 h2{font-size:15px;margin:20px 0 8px;opacity:.8}
@@ -22,7 +22,7 @@ button:active{background:#c45a24}
 #st{font-size:14px;line-height:1.6}
 .grey{background:#5b5f6b}
 </style></head><body>
-<h1>Kitten Rover</h1>
+<h1 id="name">Rover</h1>
 <div class="card" id="st">...</div>
 
 <h2>Home Wi-Fi (for the clock's internet time)</h2>
@@ -52,14 +52,14 @@ button:active{background:#c45a24}
 <button class="wide" onclick="save()">Save and sync time</button>
 </div>
 
-<h2>Remote</h2>
+<h2 id="rh">Remote</h2>
 <div class="card">
-<div class="pad">
+<div id="drv"><div class="pad">
 <span></span><button data-l="1" data-r="1">&#9650;</button><span></span>
 <button data-l="-1" data-r="1">&#9664;</button><span></span><button data-l="1" data-r="-1">&#9654;</button>
 <span></span><button data-l="-1" data-r="-1">&#9660;</button><span></span>
 </div>
-<label>Speed <input id="spd" type="range" min="80" max="255" value="170"></label>
+<label>Speed <input id="spd" type="range" min="80" max="255" value="170"></label></div>
 <div class="mood">
 <button onclick="m('happy')">Happy</button><button onclick="m('excited')">Excited</button>
 <button onclick="m('zoomies')">Zoomies</button><button onclick="m('grumpy')">Grumpy</button>
@@ -70,6 +70,7 @@ button:active{background:#c45a24}
 
 <script>
 const $=id=>document.getElementById(id);
+let AP='the rover Wi-Fi';
 // One request at a time: the rover's web server handles a single connection at once.
 async function get(u,o){for(let i=0;i<4;i++){try{const r=await fetch(u,Object.assign({cache:'no-store'},o||{}));if(r.ok)return r;}catch(e){}await new Promise(z=>setTimeout(z,700));}throw new Error('no answer');}
 async function init(){
@@ -79,6 +80,9 @@ async function init(){
  scan();st();setInterval(st,4000);
 }
 function cfg(c){
+ if(c.name)document.title=$('name').textContent=c.name;
+ if(c.ap)AP=c.ap;
+ if(c.drive===false){$('drv').style.display='none';$('rh').textContent='Moods';}
  $('ssid').value=c.ssid;$('h24').checked=c.h24;
  const z=Intl.DateTimeFormat().resolvedOptions().timeZone;let hit=false;
  for(const o of $('tz').options){if(o.value==c.tz){o.selected=true;hit=true;}}
@@ -96,7 +100,7 @@ async function save(){
  const b=new URLSearchParams({ssid:$('ssid').value,pass:$('pass').value,tz:$('tz').value,h24:$('h24').checked?1:0,t:Math.floor(Date.now()/1000)});
  saving=true;$('st').textContent='Saving...';
  try{await get('/save',{method:'POST',body:b});$('st').textContent='Saved. Connecting to '+$('ssid').value+'...';}
- catch(e){$('st').textContent='Could not reach the rover. Check you are still on KittenRover, then Save again.';}
+ catch(e){$('st').textContent='Could not reach the rover. Check you are still on '+AP+', then Save again.';}
  saving=false;
 }
 function st(){if(saving)return;fetch('/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{
