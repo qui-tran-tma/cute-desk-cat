@@ -1,0 +1,354 @@
+<title>Still Rover Schematic (no motors, battery status)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* layout: one wide schematic sheet, then pin map + build notes in two columns */
+:root {
+  --bg: #f3f5f8;
+  --sheet: #ffffff;
+  --fg: #1b2230;
+  --muted: #5d6879;
+  --line: #d5dbe4;
+  --box: #f7f9fc;
+  --n5v: #d6453d;
+  --nbat: #d9861c;
+  --n3v: #7b4fd6;
+  --ngnd: #6b7685;
+  --nsig: #2a6fdb;
+  --zone: #c3ccd8;
+  --warn-bg: #fff4dc;
+  --warn-line: #d9861c;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --sheet: #191d25; --fg: #e6e9ef; --muted: #98a2b3; --line: #2c3340; --box: #1f2430;
+    --n5v: #ff6b61; --nbat: #f2a53a; --n3v: #a985ff; --ngnd: #8d97a6; --nsig: #5b9bff; --zone: #3a4352;
+    --warn-bg: #2e2412; --warn-line: #f2a53a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --sheet: #191d25; --fg: #e6e9ef; --muted: #98a2b3; --line: #2c3340; --box: #1f2430;
+  --n5v: #ff6b61; --nbat: #f2a53a; --n3v: #a985ff; --ngnd: #8d97a6; --nsig: #5b9bff; --zone: #3a4352;
+  --warn-bg: #2e2412; --warn-line: #f2a53a;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1220px; margin: 0 auto; display: grid; gap: 24px; }
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 12px 16px; margin: 0; max-width: 78ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
+.sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.sheet svg { display: block; min-width: 940px; width: 100%; height: auto; }
+.cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+.cols > section { min-width: 0; }
+h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 10px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td code, li code, p code { font-family: var(--font-mono); font-size: 0.85em; }
+ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+ol li { max-width: 62ch; }
+strong { font-weight: 600; }
+.boards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 860px) { .boards { grid-template-columns: 1fr; } }
+.board { min-width: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.board h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 2px; }
+.board .usb { color: var(--muted); font-size: 0.8rem; margin: 0 0 8px; }
+.board td { padding: 6px 8px; }
+.board td:nth-child(1) { text-align: right; }
+.board td:nth-child(2), .board td:nth-child(3) { font-family: var(--font-mono); font-size: 0.85em; width: 4.5em; background: var(--box); }
+.board td:nth-child(2) { text-align: right; border-right: 3px solid var(--fg); }
+.board td:nth-child(3) { border-left: 3px solid var(--fg); }
+.board td.free { color: var(--muted); }
+.board td.use { font-weight: 600; }
+
+/* schematic drawing */
+.w { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.v5 { stroke: var(--n5v); } .bat { stroke: var(--nbat); } .v3 { stroke: var(--n3v); }
+.gnd { stroke: var(--ngnd); } .sig { stroke: var(--nsig); }
+.d.v5 { fill: var(--n5v); } .d.bat { fill: var(--nbat); } .d.v3 { fill: var(--n3v); } .d.sig { fill: var(--nsig); }
+.box { fill: var(--box); stroke: var(--fg); stroke-width: 1.6; }
+.part { fill: var(--sheet); stroke: var(--fg); stroke-width: 1.8; }
+.need { fill: var(--warn-bg); stroke: var(--warn-line); stroke-width: 2; }
+.sym { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; }
+.symfill { fill: var(--fg); stroke: var(--fg); stroke-width: 1.5; }
+.zone { fill: none; stroke: var(--zone); stroke-width: 1.5; stroke-dasharray: 6 6; }
+text { fill: var(--fg); font-family: var(--font-body); font-size: 13px; }
+.pin { font-family: var(--font-mono); font-size: 12px; }
+.pinm { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.ttl { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.note { font-size: 12px; fill: var(--muted); }
+.ref { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.zl { font-size: 12px; fill: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.board .reads td, .board .reads th { text-align: left; font-family: var(--font-body); font-size: 0.85rem; background: none; border-left: 0; border-right: 0; width: auto; padding: 6px 8px; }
+.board .reads td:first-child { white-space: nowrap; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Still Rover Schematic: no motors, battery status</h1>
+    <p class="sub">The same desk pet without the MX1508 driver and N20 motors: ESP32-C3 Super Mini, 4-pin I²C OLED, TTP223 touch pad, passive speaker, TP4056 charger and a 1S LiPo. Three extra wires let it read the battery level and whether it is charging or full. Firmware: <code>pio run -e cat_still</code> (or <code>dog_still</code>, <code>walle_still</code>).</p>
+    <div class="legend" aria-label="Wire colours">
+      <span><i style="background:var(--n5v)"></i>5 V rail</span>
+      <span><i style="background:var(--nbat)"></i>Battery</span>
+      <span><i style="background:var(--n3v)"></i>3.3 V</span>
+      <span><i style="background:var(--nsig)"></i>Signal</span>
+      <span><i style="background:var(--ngnd)"></i>Ground</span>
+    </div>
+  </header>
+
+  <div class="sheet">
+    <svg id="sch" viewBox="0 0 1200 760" role="img" aria-label="Circuit schematic of the still rover with battery sensing"></svg>
+  </div>
+
+  <section>
+    <h2>Where each wire lands on the board</h2>
+    <p class="sub" style="margin-bottom:12px">ESP32-C3 Super Mini seen from the top, USB-C at the top edge. Clones vary, so check the silkscreen before soldering. Pins match <code>firmware_rover/include/pins.h</code> with <code>NO_MOTORS</code>.</p>
+    <div class="boards">
+      <div class="board">
+        <h3>ESP32-C3 Super Mini</h3>
+        <p class="usb">▲ USB-C end</p>
+        <div class="tbl"><table><tbody>
+          <tr><td class="use">TP4056 IN+, D1</td><td>5V</td><td>GPIO5</td><td class="free">free</td></tr>
+          <tr><td class="use">Ground</td><td>GND</td><td>GPIO6</td><td class="free">free</td></tr>
+          <tr><td class="use">OLED + touch VCC</td><td>3V3</td><td>GPIO7</td><td class="free">free</td></tr>
+          <tr><td class="use">Touch I/O</td><td>GPIO4</td><td>GPIO8</td><td class="free">leave free (boot pin, LED)</td></tr>
+          <tr><td class="use">Battery level (R1/R2)</td><td>GPIO3</td><td>GPIO9</td><td class="use">OLED SCL</td></tr>
+          <tr><td class="free">leave free (boot pin)</td><td>GPIO2</td><td>GPIO10</td><td class="use">OLED SDA</td></tr>
+          <tr><td class="use">Speaker via R3</td><td>GPIO1</td><td>GPIO20</td><td class="use">TP4056 STDBY</td></tr>
+          <tr><td class="use">TP4056 CHRG</td><td>GPIO0</td><td>GPIO21</td><td class="free">free</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="board">
+        <h3>What the firmware reads</h3>
+        <p class="usb">GPIO levels and what they mean</p>
+        <div class="tbl"><table class="reads">
+          <thead><tr><th>Signal</th><th>Reads</th><th>Means</th></tr></thead>
+          <tbody>
+            <tr><td><code>GPIO3</code></td><td>1.65–2.10 V</td><td>Half the cell: 3.3–4.2 V. Shown as 0–100 %</td></tr>
+            <tr><td><code>GPIO0</code> CHRG</td><td>low</td><td>Charging: bolt, icon fills over and over</td></tr>
+            <tr><td><code>GPIO20</code> STDBY</td><td>low</td><td>Charged: bolt, full icon</td></tr>
+            <tr><td>both</td><td>high</td><td>USB unplugged: running on the cell</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2>Pin map</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>C3 Super Mini</th><th>Goes to</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>GPIO10</code></td><td>OLED SDA</td><td>I²C data</td></tr>
+            <tr><td><code>GPIO9</code></td><td>OLED SCL</td><td>I²C clock</td></tr>
+            <tr><td><code>GPIO4</code></td><td>TTP223 I/O</td><td>Head touch, also wakes from deep sleep (must stay on GPIO0–5)</td></tr>
+            <tr><td><code>GPIO1</code></td><td>R3, then speaker +</td><td>Sounds (PWM tone)</td></tr>
+            <tr><td><code>GPIO3</code></td><td>R1 / R2 midpoint, C2</td><td>Battery level (half of the switched cell voltage)</td></tr>
+            <tr><td><code>GPIO0</code></td><td>TP4056 CHRG</td><td>Charging, low = on. Internal pull-up</td></tr>
+            <tr><td><code>GPIO20</code></td><td>TP4056 STDBY</td><td>Charged, low = on. Internal pull-up</td></tr>
+            <tr><td><code>3V3</code></td><td>OLED VCC, TTP223 VCC</td><td>Logic supply</td></tr>
+            <tr><td><code>5V</code></td><td>TP4056 IN+, D1 cathode</td><td>USB in, battery in</td></tr>
+            <tr><td><code>GND</code></td><td>TP4056 OUT−, R2, C2, OLED, touch, speaker −</td><td>Common ground</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:12px">Leave GPIO2 and GPIO8 unconnected: they are boot pins. GPIO9 is too; the OLED's pull-up holds it high, which is what the chip needs. GPIO5–8 were the motor driver's and are now free.</p>
+    </section>
+
+    <section>
+      <h2>Build notes</h2>
+      <ol>
+        <li><strong>Divider after the switch.</strong> R1 takes the cell voltage from between SW1 and D1, so it draws nothing when the pet is switched off. Switched on it draws about 20 µA.</li>
+        <li><strong>C2 steadies the reading.</strong> A 100 nF ceramic from GPIO3 to GND, close to the ESP. The ADC samples a high-impedance divider; without C2 the percent jumps around.</li>
+        <li><strong>Finding CHRG and STDBY.</strong> Some modules label them; most micro-USB ones (chip marked TP4056 or CSM4056T) don't. They are the chip's <strong>pin 7 (CHRG)</strong> and <strong>pin 6 (STDBY)</strong>: with pin 1 at the dot, pins 1–4 run down one side and 5–8 back up the other, so 7 and 6 are the middle two legs opposite pin 1's side. Each also comes out on one pad of its LED (LED1 red = CHRG, LED2 green/blue = STDBY): the pad that does <em>not</em> go to the 1 kΩ resistor. Confirm with a continuity beep to the chip leg, then run one thin wire from that pad straight to its GPIO; no resistor. The firmware turns on the pull-ups. Marked-up photo: <a href="tp4056_status_pins.png">tp4056_status_pins.png</a>.</li>
+        <li><strong>Check the voltage once.</strong> With USB plugged in and the ESP not yet wired, measure each LED pad to GND while its LED is off: it should be below 3.6 V (the LED and its resistor sit between the pad and 5 V). If yours reads higher, add a 10 kΩ resistor in series with that wire.</li>
+        <li><strong>Calibrate the level.</strong> Compare the voltage on the setup page with a multimeter on the cell. ESP32-C3 readings can be about ±50 mV out.</li>
+        <li><strong>B− is not ground.</strong> On the protected TP4056 board, the battery's minus goes to <code>B−</code> only. Everything else uses <code>OUT−</code> as ground.</li>
+        <li><strong>Diode direction:</strong> the SS14's striped end (cathode) goes to the 5V pin. It stops USB 5 V from flowing back into the battery.</li>
+        <li><strong>Charge current.</strong> Replace the module's PROG resistor (<code>122</code>, 1.2 kΩ, 1 A) with 2.4 kΩ for about 500 mA, or more for a smaller cell (rate at most 1C).</li>
+        <li><strong>On the charger it stays awake.</strong> While CHRG or STDBY is low the firmware skips deep sleep, so the clock stays on and the serial port works.</li>
+        <li><strong>Switch off still charges.</strong> SW1 only cuts the cell from the board. Charging works with the switch either way.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const S = document.getElementById('sch');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); S.appendChild(e); return e; };
+  const txt = (x, y, s, cls, anchor) => { const t = el('text', { x, y, class: cls || '', 'text-anchor': anchor || 'start' }); t.textContent = s; return t; };
+  const wire = (pts, net) => el('polyline', { points: pts.map(p => p.join(',')).join(' '), class: 'w ' + net });
+  const dot = (x, y, net) => el('circle', { cx: x, cy: y, r: 4.2, class: 'd ' + net });
+  const gnd = (x, y) => { wire([[x, y], [x, y + 12]], 'gnd'); el('path', { d: `M${x - 11} ${y + 12}h22M${x - 7} ${y + 17}h14M${x - 3} ${y + 22}h6`, class: 'w gnd' }); };
+  const resV = (x, y0, y1, net, ref, val) => {
+    const lead = 10, n = 6, h = (y1 - y0 - 2 * lead) / n;
+    wire([[x, y0], [x, y0 + lead]], net); wire([[x, y1 - lead], [x, y1]], net);
+    let d = `M${x} ${y0 + lead}`;
+    for (let i = 0; i < n; i++) d += ` L${x + (i % 2 ? -7 : 7)} ${y0 + lead + h * (i + 0.5)}`;
+    d += ` L${x} ${y1 - lead}`;
+    el('path', { d, class: 'sym' });
+    txt(x - 14, (y0 + y1) / 2 - 2, ref, 'ref', 'end'); txt(x - 14, (y0 + y1) / 2 + 13, val, 'pinm', 'end');
+  };
+  const resH = (x0, x1, y, net, ref, val) => {
+    const lead = 10, n = 6, h = (x1 - x0 - 2 * lead) / n;
+    wire([[x0, y], [x0 + lead, y]], net); wire([[x1 - lead, y], [x1, y]], net);
+    let d = `M${x0 + lead} ${y}`;
+    for (let i = 0; i < n; i++) d += ` L${x0 + lead + h * (i + 0.5)} ${y + (i % 2 ? -7 : 7)}`;
+    d += ` L${x1 - lead} ${y}`;
+    el('path', { d, class: 'sym' });
+    txt((x0 + x1) / 2, y - 14, ref + ' ' + val, 'ref', 'middle');
+  };
+  const capV = (x, y0, y1, ref, val) => {  // plates in the middle of y0..y1, top lead signal, bottom ground
+    const m = (y0 + y1) / 2;
+    wire([[x, y0], [x, m - 4]], 'sig'); wire([[x, m + 4], [x, y1]], 'gnd');
+    el('path', { d: `M${x - 14} ${m - 4}h28M${x - 14} ${m + 4}h28`, class: 'sym' });
+    txt(x + 20, m - 2, ref, 'ref'); txt(x + 20, m + 13, val, 'pinm');
+  };
+  const diode = (x0, y, ref, val) => {
+    wire([[x0, y], [x0 + 20, y]], 'bat'); wire([[x0 + 40, y], [x0 + 60, y]], 'v5');
+    el('path', { d: `M${x0 + 20} ${y - 10} L${x0 + 40} ${y} L${x0 + 20} ${y + 10} Z`, class: 'symfill' });
+    el('path', { d: `M${x0 + 40} ${y - 11} V${y + 11}`, class: 'sym' });
+    txt(x0 + 30, y - 18, ref, 'ref', 'middle'); txt(x0 + 30, y + 28, val, 'pinm', 'middle');
+  };
+  const sw = (x0, y, ref, val) => {
+    wire([[x0, y], [x0 + 14, y]], 'bat'); wire([[x0 + 46, y], [x0 + 60, y]], 'bat');
+    el('circle', { cx: x0 + 17, cy: y, r: 3, class: 'sym' });
+    el('circle', { cx: x0 + 43, cy: y, r: 3, class: 'sym' });
+    el('path', { d: `M${x0 + 19} ${y - 2} L${x0 + 42} ${y - 16}`, class: 'sym' });
+    txt(x0 + 30, y - 24, ref, 'ref', 'middle'); txt(x0 + 30, y + 22, val, 'pinm', 'middle');
+  };
+  const pinL = (x, y, name, extra) => { txt(x + 10, y + 4, name, 'pin'); if (extra) txt(x + 10 + name.length * 7.4 + 8, y + 4, extra, 'pinm'); };
+  const pinR = (x, y, name) => { txt(x - 10, y + 4, name, 'pin', 'end'); };
+
+  // ---------------------------------------------------------------- power zone
+  el('rect', { x: 24, y: 92, width: 496, height: 640, rx: 10, class: 'zone' });
+  txt(40, 116, 'Power and battery sensing', 'zl');
+
+  // LiPo cell
+  wire([[80, 170], [80, 190]], 'bat');
+  el('path', { d: 'M58 190h44M68 200h24M58 210h44M68 220h24', class: 'sym' });
+  txt(108, 194, '+', 'pin');
+  wire([[80, 220], [80, 240], [200, 240]], 'bat');
+  txt(80, 272, 'LiPo 3.7 V', 'ttl', 'middle');
+  txt(80, 290, '1S cell', 'note', 'middle');
+  wire([[80, 170], [200, 170]], 'bat');
+
+  // TP4056 module, with its two LED status pads
+  el('rect', { x: 200, y: 140, width: 140, height: 190, rx: 6, class: 'box' });
+  txt(270, 132, 'TP4056 charger', 'ttl', 'middle');
+  pinL(200, 170, 'B+'); pinL(200, 240, 'B−');
+  pinR(340, 170, 'IN+'); pinR(340, 205, 'IN−');
+  pinR(340, 255, 'CHRG'); pinR(340, 285, 'STDBY');
+  txt(240, 320, 'OUT+', 'pin', 'middle'); txt(302, 320, 'OUT−', 'pin', 'middle');
+  txt(232, 290, 'PROG', 'pinm', 'middle');
+  wire([[340, 205], [370, 205]], 'gnd'); gnd(370, 205);
+  wire([[302, 330], [302, 352]], 'gnd'); gnd(302, 352);
+
+  // status pads -> GPIO0 / GPIO20 (open drain, low = LED on)
+  wire([[340, 255], [560, 255]], 'sig');
+  wire([[340, 285], [560, 285]], 'sig');
+  txt(500, 250, 'low = charging', 'note', 'end');
+  txt(500, 280, 'low = full', 'note', 'end');
+
+  // 5 V rail: TP4056 IN+ ... ESP 5V
+  wire([[340, 170], [560, 170]], 'v5');
+  dot(460, 170, 'v5');
+
+  // OUT+ -> switch -> divider tap -> diode -> 5 V rail
+  wire([[240, 330], [240, 440], [270, 440]], 'bat');
+  sw(270, 440, 'SW1', 'slide switch');
+  wire([[330, 440], [380, 440]], 'bat');
+  dot(350, 440, 'bat');
+  diode(380, 440, 'D1', 'SS14');
+  wire([[440, 440], [460, 440], [460, 170]], 'v5');
+
+  // battery-level divider R1/R2 + C2 -> GPIO3
+  wire([[350, 440], [350, 480]], 'bat');
+  resV(350, 480, 550, 'bat', 'R1', '100k');
+  wire([[350, 550], [350, 590]], 'sig');
+  dot(350, 590, 'sig');
+  wire([[350, 590], [560, 590]], 'sig');
+  resV(350, 600, 670, 'gnd', 'R2', '100k');
+  wire([[350, 590], [350, 600]], 'sig');
+  gnd(350, 670);
+  dot(430, 590, 'sig');
+  capV(430, 590, 670, 'C2', '100 nF');
+  gnd(430, 670);
+  txt(130, 560, 'switched cell ÷ 2', 'note', 'middle');
+  txt(130, 576, '4.2 V → 2.1 V', 'note', 'middle');
+
+  // ---------------------------------------------------------------- ESP32-C3 Super Mini
+  el('rect', { x: 560, y: 110, width: 180, height: 540, rx: 8, class: 'part' });
+  txt(650, 400, 'ESP32-C3', 'ttl', 'middle');
+  txt(650, 420, 'Super Mini', 'ttl', 'middle');
+  el('rect', { x: 622, y: 650, width: 56, height: 18, rx: 4, class: 'box' });
+  txt(650, 688, 'USB-C', 'pinm', 'middle');
+  txt(650, 704, 'program', 'note', 'middle');
+  pinL(560, 170, '5V');
+  pinL(560, 220, 'GND'); wire([[560, 220], [530, 220]], 'gnd'); gnd(530, 220);
+  pinL(560, 255, 'GPIO0', 'CHRG');
+  pinL(560, 285, 'GPIO20', 'STDBY');
+  pinL(560, 590, 'GPIO3', 'VBAT');
+  [[140, '3V3'], [200, 'GPIO9'], [230, 'GPIO10'], [330, 'GPIO4'], [430, 'GPIO1']].forEach(([y, n]) => pinR(740, y, n));
+
+  // 3V3 bus
+  wire([[740, 140], [920, 140]], 'v3');
+  dot(860, 140, 'v3');
+  wire([[860, 140], [860, 305], [920, 305]], 'v3');
+
+  // ---------------------------------------------------------------- OLED
+  el('rect', { x: 920, y: 115, width: 180, height: 140, rx: 6, class: 'part' });
+  txt(1010, 104, 'OLED 4-pin · I²C', 'ttl', 'middle');
+  txt(1092, 246, 'SH1106 / SSD1306', 'note', 'end');
+  [[140, 'VCC'], [170, 'GND'], [200, 'SCL'], [230, 'SDA']].forEach(([y, n]) => pinL(920, y, n));
+  wire([[920, 170], [892, 170]], 'gnd'); gnd(892, 170);
+  [200, 230].forEach(y => wire([[740, y], [920, y]], 'sig'));
+
+  // ---------------------------------------------------------------- TTP223
+  el('rect', { x: 920, y: 285, width: 180, height: 90, rx: 6, class: 'part' });
+  txt(1010, 277, 'TTP223 touch', 'ttl', 'middle');
+  pinL(920, 305, 'VCC'); pinL(920, 330, 'I/O'); pinL(920, 355, 'GND');
+  wire([[740, 330], [920, 330]], 'sig');
+  wire([[920, 355], [892, 355]], 'gnd'); gnd(892, 355);
+
+  // ---------------------------------------------------------------- speaker
+  el('rect', { x: 920, y: 410, width: 180, height: 70, rx: 6, class: 'part' });
+  txt(1010, 402, 'Passive speaker', 'ttl', 'middle');
+  pinL(920, 430, '+'); pinL(920, 460, '−');
+  el('path', { d: 'M1040 436h12l14 -12v42l-14 -12h-12z', class: 'sym' });
+  el('path', { d: 'M1074 434q8 11 0 22', class: 'sym' });
+  wire([[740, 430], [780, 430]], 'sig');
+  resH(780, 860, 430, 'sig', 'R3', '100Ω');
+  wire([[860, 430], [920, 430]], 'sig');
+  wire([[920, 460], [892, 460]], 'gnd'); gnd(892, 460);
+
+  // no motor driver
+  el('rect', { x: 920, y: 520, width: 180, height: 90, rx: 6, class: 'zone' });
+  txt(1010, 558, 'No motor driver', 'zl', 'middle');
+  txt(1010, 578, 'GPIO5–8 free', 'note', 'middle');
+
+  // GPIO number repeated at the module end of every signal wire
+  [[200, 'GPIO9'], [230, 'GPIO10']].forEach(([y, n]) => txt(850, y - 6, n, 'pinm', 'end'));  // clear of the OLED ground
+  [[330, 'GPIO4'], [430, 'GPIO1']].forEach(([y, n]) => txt(914, y - 6, n, 'pinm', 'end'));
+})();
+</script>
